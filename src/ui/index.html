@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Canary — cognitive-decline triage</title>
+<link rel="icon" type="image/png" href="/logo.png" />
+<style>
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --panel-2:#f5f7fa; --line:#e4e8ef;
+    --ink:#1b2230; --muted:#5b6675; --faint:#98a1b1;
+    --canary:#b8860b; --canary-dim:#9c7b12; --canary-soft:#fbf4dd;
+    --hi:#d92d20; --med:#c77700; --lo:#2f7ed8; --ok:#2e9e4f;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
+  a{color:var(--canary)}
+  .wrap{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+  header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .logo{font-size:26px}
+  header h1{font-size:18px;margin:0;letter-spacing:.3px}
+  header .tag{color:var(--muted);font-size:12.5px;margin-left:2px}
+  header .spacer{flex:1}
+
+  .cols{display:grid;grid-template-columns:340px 1fr 380px;gap:0;flex:1;min-height:0}
+  .col{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+  .col:last-child{border-right:none}
+  .col h2{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);margin:0;padding:12px 16px 8px}
+  .scroll{overflow-y:auto;padding:0 16px 20px;flex:1}
+  .scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+
+  /* subject cards */
+  .subj{border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:.15s}
+  .subj:hover{border-color:var(--canary)}
+  .subj.active{border-color:var(--canary);box-shadow:0 0 0 1px var(--canary) inset}
+  .subj .top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .subj .id{font-family:var(--mono);font-size:13px;color:var(--ink)}
+  .subj .scen{font-size:11px;color:var(--muted);margin-top:3px}
+  .subj .meta{font-size:11px;color:var(--faint);margin-top:6px;font-family:var(--mono)}
+  .tag-dot{font-size:10.5px;padding:2px 7px;border-radius:6px;font-weight:600}
+  .g-A{background:rgba(217,45,32,.10);color:#b42318}
+  .g-F{background:rgba(199,119,0,.12);color:#8a5a00}
+  .g-C{background:rgba(46,158,79,.12);color:#227a43}
+
+  /* expanded card note — only shown for the active card, simplified + truncated */
+  .cardnote{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+  .subj.active .cardnote{display:block;animation:pop .2s ease}
+  .cardnote .cn-disc{font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin-bottom:6px}
+  .cardnote .cn-body{font-size:12.5px;color:#39424f;line-height:1.55}
+  .cardnote .more{color:var(--canary);font-weight:700}
+
+  /* feed */
+  .feed{display:flex;flex-direction:column;gap:9px}
+  .ev{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2);animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ev .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  .ev.call{background:#fff;border-style:dashed}
+  .ev.call .lbl{color:var(--lo)}
+  .ev .mono{font-family:var(--mono);font-size:12px}
+  .narr{border-left:2px solid var(--canary);background:var(--canary-soft);font-size:13px;color:var(--ink)}
+  .narr .lbl{color:var(--canary)}
+  .kv{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .kv span{font-family:var(--mono);font-size:11.5px;background:#eef1f6;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--muted)}
+  .kv span b{color:var(--ink)}
+  .bars{display:flex;gap:10px;margin-top:8px;align-items:flex-end;height:52px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%}
+  .bar .fill{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--canary),var(--canary-dim));min-height:2px}
+  .bar.theta .fill{background:linear-gradient(180deg,#e8863a,#a85a1e)}
+  .bar small{font-size:10px;color:var(--faint);font-family:var(--mono)}
+  .excerpt{margin-top:7px;font-size:12.5px;font-style:italic;color:#8a6d1a;border-left:2px solid var(--canary-dim);padding-left:9px}
+
+  .branch{border:1px solid var(--canary-dim);border-radius:12px;padding:13px 15px;background:var(--canary-soft)}
+  .branch .lbl{color:var(--canary)}
+  .branch .name{font-size:16px;font-weight:700;margin:2px 0 4px;color:var(--ink)}
+  .branch .why{font-size:12.5px;color:#6b5b16}
+  .branch .rec{display:inline-block;margin-top:8px;font-size:11px;font-family:var(--mono);padding:3px 9px;border-radius:6px;background:#fff;border:1px solid var(--canary-dim);color:var(--canary)}
+
+  .empty{color:var(--faint);font-size:13px;text-align:center;padding:40px 20px;line-height:1.7}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--canary);border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* artifact */
+  .artifact{border:1px solid var(--line);border-radius:12px;background:#fff;color:#1a2230;overflow:hidden;box-shadow:0 3px 14px rgba(20,30,50,.07)}
+  .artifact .ahead{padding:12px 15px;border-bottom:1px solid #e2e6ee;display:flex;align-items:center;justify-content:space-between;background:var(--panel-2)}
+  .artifact .ahead .t{font-weight:700;font-size:13px;color:#111}
+  .prio{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
+  .prio.high{background:#fde3e2;color:#c0342e}.prio.medium{background:#fff0d6;color:#8a5a00}
+  .prio.low{background:#e2effc;color:#175a9e}.prio.routine{background:#e3f5e5;color:#2e7d3a}
+  .artifact .abody{padding:14px 15px;white-space:pre-wrap;font-size:13px;line-height:1.62;color:#26303f}
+  .artifact .ppvline{margin:0;padding:11px 15px;border-top:1px solid #e2e6ee;background:#fbfaf3;color:#6b5b16;font-size:11.5px}
+
+  .queue{margin-top:14px}
+  .qrow{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:var(--panel-2);font-size:12px}
+  .qrow .qid{font-family:var(--mono);color:var(--ink)}
+  .qrow .qbr{color:var(--muted);flex:1}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .d-high{background:var(--hi)}.d-medium{background:var(--med)}.d-low{background:var(--lo)}.d-routine{background:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="/logo.png" alt="Canary" width="34" height="34"
+         style="border-radius:8px;object-fit:cover" />
+    <div>
+      <h1>Canary <span class="tag">· cognitive-decline triage</span></h1>
+    </div>
+  </header>
+
+  <div class="cols">
+    <!-- LEFT -->
+    <div class="col">
+      <h2>1 · Inputs</h2>
+      <div class="scroll">
+        <div id="subjects"></div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="col">
+      <h2>2 · Live agent reasoning <span id="status"></span></h2>
+      <div class="scroll">
+        <div class="feed" id="feed">
+          <div class="empty" id="feedEmpty">
+            Select a patient — the agent runs live.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col">
+      <h2>3 · Triage artifact</h2>
+      <div class="scroll">
+        <div id="artifact">
+          <div class="empty">The drafted triage note appears here.</div>
+        </div>
+        <div class="queue" id="queueBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s,r=document)=>r.querySelector(s);
+const el = (t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+let PITCH=null, current=null, es=null;
+
+async function boot(){
+  PITCH = await (await fetch('/api/pitch')).json();
+  const subs = await (await fetch('/api/subjects')).json();
+  const box = $('#subjects');
+  if(!subs.length){ box.appendChild(el('div','empty','No frozen demo subjects yet.<br>Run <code>python -m src.select_demo</code>.')); return; }
+  subs.forEach(s=>box.appendChild(subjCard(s)));
+}
+
+function subjCard(s){
+  const c = el('div','subj');
+  c.dataset.pid = s.patient_id;
+  const flag = s.risk_flag==='elevated'
+    ? `<span class="tag-dot" style="background:rgba(217,45,32,.10);color:#b42318">EEG ELEVATED</span>`
+    : `<span class="tag-dot g-C">EEG normal</span>`;
+  c.innerHTML = `<div class="top"><span class="id">${s.patient_id}</span>${flag}</div>
+     <div class="scen">${s.scenario_label||s.scenario}</div>
+     <div class="meta">${s.group_label} · age ${s.age} · MMSE ${s.mmse} · θ/α ${s.theta_alpha_ratio ?? '—'}</div>
+     <div class="cardnote">
+       <div class="cn-disc">⚠ simulated visit note · Abridge-style</div>
+       <div class="cn-body">${simplifyNote(s.note_text)} <span class="more">[…]</span></div>
+     </div>`;
+  c.onclick = ()=>selectSubject(s, c);
+  return c;
+}
+
+// Simplified card preview: strip section labels, collapse whitespace, keep the
+// clinically meaningful lead, truncate so the card stays compact.
+function simplifyNote(text){
+  if(!text) return '';
+  let t = text.replace(/Chief complaint:|HPI:|Social:|Plan:/g, ' ')
+              .replace(/\s+/g, ' ').trim();
+  const LIMIT = 175;
+  if(t.length > LIMIT){ t = t.slice(0, LIMIT); t = t.slice(0, t.lastIndexOf(' ')); }
+  return escapeHtml(t);
+}
+
+function selectSubject(s, card){
+  if(es){ es.close(); es=null; }
+  current = s;
+  document.querySelectorAll('.subj').forEach(x=>x.classList.remove('active'));
+  card.classList.add('active');
+  card.scrollIntoView({behavior:'smooth', block:'nearest'});
+  $('#feed').innerHTML='';
+  $('#artifact').innerHTML='<div class="empty">Agent is working…</div>';
+  $('#status').innerHTML='<span class="spin"></span>';
+  es = new EventSource(`/api/triage/${s.patient_id}/stream`);
+  es.onmessage = (m)=>handleEvent(JSON.parse(m.data));
+  es.onerror = ()=>{ $('#status').innerHTML=''; if(es) es.close(); };
+}
+
+function addEv(node){ $('#feed').appendChild(node); node.scrollIntoView({behavior:'smooth',block:'end'}); }
+
+function handleEvent(ev){
+  switch(ev.type){
+    case 'start': break;
+    case 'narration': addEv(el('div','ev narr',`<div class="lbl">🧠 Claude</div>${ev.text}`)); break;
+    case 'tool_call': addEv(el('div','ev call',`<div class="lbl">→ tool call</div><span class="mono">${ev.tool}(${JSON.stringify(ev.input)})</span>`)); break;
+    case 'tool_result': addEv(resultCard(ev)); break;
+    case 'branch': addEv(branchCard(ev.branch)); break;
+    case 'draft': renderArtifact(ev); break;
+    case 'log': addEv(el('div','ev',`<div class="lbl">📋 triage queue</div>${ev.summary}`)); refreshQueue(); break;
+    case 'error': addEv(el('div','ev',`<div class="lbl" style="color:var(--hi)">error</div>${ev.message}`)); $('#status').innerHTML=''; break;
+    case 'end': $('#status').innerHTML='<span style="color:var(--ok);font-size:11px">done ✓</span>'; break;
+  }
+}
+
+function resultCard(ev){
+  const d = ev.data||{};
+  let inner = `<div class="lbl">✓ ${ev.tool}</div><div>${ev.summary||''}</div>`;
+  if(ev.tool==='run_eeg_classifier'){
+    const flag = d.risk_flag==='elevated'
+      ? `<span style="color:var(--hi)">ELEVATED</span>` : `<span style="color:var(--ok)">none</span>`;
+    inner += `<div class="kv"><span>risk <b>${flag}</b></span>
+      <span>θ/α <b>${d.theta_alpha_ratio}</b></span>
+      <span>P(elevated) <b>${d.p_elevated}</b></span>
+      <span>conf <b>${d.confidence_band}</b></span></div>`;
+    if(d.band_powers){
+      const bp=d.band_powers, mx=Math.max(...Object.values(bp));
+      inner += '<div class="bars">'+Object.entries(bp).map(([k,v])=>
+        `<div class="bar ${k==='theta'?'theta':''}"><div class="fill" style="height:${Math.round(v/mx*100)}%"></div><small>${k}</small></div>`).join('')+'</div>';
+    }
+  }
+  if(ev.tool==='read_clinical_note'){
+    inner += `<div class="kv">
+      <span>complaint <b style="color:${d.mentions_cognitive_complaint?'var(--hi)':'var(--muted)'}">${d.mentions_cognitive_complaint}</b></span>
+      <span>confound <b style="color:${d.mentions_confound?'var(--med)':'var(--muted)'}">${d.mentions_confound}</b></span>
+      ${d.confound_type?`<span>type <b>${d.confound_type}</b></span>`:''}</div>`;
+    if(d.excerpt) inner += `<div class="excerpt">“${d.excerpt}”</div>`;
+  }
+  return el('div','ev',inner);
+}
+
+function branchCard(b){
+  const c = el('div','ev branch');
+  c.innerHTML = `<div class="lbl">🌿 branch fired</div>
+    <div class="name">${b.name}</div>
+    <div class="why">${b.rationale}</div>
+    <span class="rec">${b.recommendation} · ${b.priority} priority</span>`;
+  return c;
+}
+
+function renderArtifact(ev){
+  const b = ev.branch||{}; const prio=(ev.priority||'routine');
+  const box = $('#artifact');
+  box.innerHTML = `<div class="artifact">
+    <div class="ahead"><span class="t">Cognitive-Decline Screening — Triage Note</span>
+      <span class="prio ${prio}">${prio}</span></div>
+    <div class="abody">${escapeHtml(ev.referral_text||'')}</div>
+    <div class="ppvline">${PITCH.ppv.plain_language}</div>
+  </div>`;
+}
+
+async function refreshQueue(){
+  const q = await (await fetch('/api/queue')).json();
+  const box = $('#queueBox'); box.innerHTML='';
+  if(!q.length) return;
+  box.appendChild(el('h2',null,'Triage queue'));
+  box.querySelector('h2').style.cssText='font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);margin:14px 0 6px';
+  q.slice().reverse().forEach(e=>{
+    const r=el('div','qrow');
+    r.innerHTML=`<span class="dot d-${e.priority}"></span><span class="qid">${e.patient_id}</span>
+      <span class="qbr">${e.branch||''}</span><span class="prio ${e.priority}" style="font-size:9.5px">${e.priority}</span>`;
+    box.appendChild(r);
+  });
+}
+
+function escapeHtml(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+boot();
+</script>
+</body>
+</html>
