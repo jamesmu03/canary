@@ -7,8 +7,8 @@ outcome:
 
   * ESCALATE  — corroboration note (memory/functional complaint, no confound)
                 -> refer to specialist
-  * HOLD      — confound note (new sedative + poor sleep, no complaint)
-                -> address the confound first, do NOT escalate
+  * HOLD      — confound note (poor sleep + daytime sedation, no complaint)
+                -> address the reversible factors first, do NOT escalate
 
 Same EEG in, different recommendation out — the single beat that proves the
 branching is real, not cosmetic. We pick two DISTINCT AD subjects the classifier
@@ -101,7 +101,7 @@ def main() -> int:
 def write_demo_subjects_md(subjects: dict) -> None:
     note_desc = {
         "corroboration": "family-reported memory/functional complaint, no confound",
-        "confound": "new sedative (lorazepam) + poor sleep, no cognitive complaint",
+        "confound": "poor sleep + daytime sedation (low-dose lorazepam noted), no cognitive complaint",
     }
     outcome = {
         "corroboration": "ESCALATE — refer to memory/cognitive specialist, cite both sources",
@@ -134,9 +134,9 @@ def write_demo_subjects_md(subjects: dict) -> None:
         "- **Both are AD subjects the classifier independently flags `elevated`.** The "
         "two patients present with the *same numeric EEG flag*.",
         "- **The only difference is the note.** One note corroborates the flag with a "
-        "memory complaint (→ escalate); the other explains it away with a new sedative "
-        "(→ hold). A fixed rule can't make that distinction — it doesn't know a "
-        "sedative matters until it reads the note.",
+        "memory complaint (→ escalate); the other explains it away with poor sleep and "
+        "daytime sedation (→ hold). A fixed rule can't make that distinction — it "
+        "doesn't know poor sleep matters until it reads the note.",
         "",
         "Note: the EEG is real patient data from a public research dataset; the note "
         "is a mocked example matching the format Abridge's product produces.",

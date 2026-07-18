@@ -10,6 +10,11 @@ Not a diagnosis — a screening layer that decides who a clinician should look a
 
 ---
 
+**Why now:** Alzheimer's treatment now only works if you catch it early — but the
+tools to catch it early haven't caught up. Canary makes an existing, underused EEG
+signal safe to act on by cross-checking it against the visit note, so a clinician
+knows who to look at first.
+
 Canary takes two independent, imperfect sources of evidence about one patient — a
 numeric **EEG risk flag** (from a real, small, non-LLM classifier) and a free-text
 **clinical visit note** (Abridge-style, mocked & disclosed) — and an agent reasons
@@ -24,9 +29,9 @@ below.
 
 **Two patients, the same elevated EEG flag, opposite recommendations — because the
 note decides.** One note reports a memory complaint (→ **escalate**, refer); the
-other explains the flag away with a new sedative (→ **hold**, address the confound
-first). A fixed script can't do that: it doesn't know a sedative matters until it
-reads the note.
+other explains the flag away with poor sleep and daytime sedation (→ **hold**,
+address the reversible factors first). A fixed script can't do that: it doesn't know
+poor sleep matters until it reads the note.
 
 ## The two load-bearing claims
 
@@ -120,7 +125,11 @@ uvicorn src.app:app --reload    # open http://localhost:8000
 
 ## Honesty notes
 
-- **EEG is real** patient data (OpenNeuro ds004504). Only the **clinical notes are
-  mocked**, and disclosed as such everywhere they appear.
+- **EEG is real** patient data (OpenNeuro ds004504) — and so are each patient's
+  **age and MMSE**. Only the **clinical notes are synthetic**, disclosed as such
+  everywhere they appear. They are grounded in the measured signal: the scenario is
+  chosen *after* feature extraction so it matches the patient's real EEG, and only
+  the conversation text is authored, in Abridge's format — synthesized from real
+  signal, not from nothing.
 - The classifier distinguishes *already-diagnosed* AD/FTD from healthy controls. It
   is **not** validated as a presymptomatic predictor.
