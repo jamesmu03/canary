@@ -59,14 +59,18 @@ _EXTRACT_TOOL = {
             },
             "mentions_confound": {
                 "type": "boolean",
-                "description": "True if the note names a plausible alternative "
-                "explanation for cognitive slowing: a new sedating medication "
-                "(benzodiazepine, opioid, sleep aid), poor sleep, recent illness, "
-                "delirium, alcohol, or acute stress.",
+                "description": "True if the note names a REVERSIBLE factor that both "
+                "degrades the reliability of this reading and can independently affect "
+                "cognition or alertness: poor sleep or daytime drowsiness, an elevated "
+                "sedation level (sedating-medication burden), acute illness or "
+                "delirium, or a metabolic disturbance (thyroid, glucose, liver/kidney). "
+                "Judge by sedation level and sleep, not by naming a specific drug "
+                "class, and do not assume a low-dose sedative itself alters the EEG.",
             },
             "confound_type": {
                 "type": ["string", "null"],
-                "description": "Short description of the confound, or null.",
+                "description": "Short description of the reversible factor, framed as "
+                "sleep / sedation level / illness / metabolic, or null.",
             },
             "excerpt": {
                 "type": "string",
@@ -88,9 +92,12 @@ _EXTRACT_SYSTEM = (
     "triage system. You read one visit note and extract structured evidence. "
     "You do NOT diagnose. Distinguish a genuine cognitive/functional complaint "
     "(memory loss with functional impact, getting lost, family-reported decline) "
-    "from a reversible confound (new sedative, poor sleep, acute illness/stress) "
-    "that could independently explain cognitive slowing. Base every judgment on "
-    "what the text actually says; quote the decisive phrase."
+    "from a reversible factor — poor sleep or drowsiness, an elevated sedation "
+    "level, acute illness, or a metabolic disturbance — that degrades the "
+    "reliability of the reading and can independently affect cognition. Assess "
+    "sedation by its level, not by naming a drug class, and do not assume a "
+    "low-dose sedative itself causes EEG slowing. Base every judgment on what the "
+    "text actually says; quote the decisive phrase."
 )
 
 

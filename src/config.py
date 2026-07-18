@@ -156,11 +156,11 @@ DECISION_POLICY = {
         "when": "EEG elevated AND note reports a plausible confound AND no cognitive complaint",
         "priority": "low",
         "recommendation": "address_confound",
-        "action": "Address the confound first (e.g., re-test after medication washout / sleep correction); do not escalate yet.",
+        "action": "Resolve the reversible factors first (sleep correction, review sedation), then re-test in ~4-6 weeks after they resolve for a clean signal before escalating; do not drop.",
         "rationale": (
-            "The numeric flag may be explained by a reversible confound named in "
-            "the note (e.g., a new sedative, poor sleep, recent illness). Resolve "
-            "the confound and re-test before an urgent referral."
+            "Reversible factors in the note (poor sleep, sedation) degrade the "
+            "reliability of this reading and independently affect cognition — "
+            "resolve them and re-test for a clean signal before escalating."
         ),
     },
     "unexplained": {
