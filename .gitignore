@@ -1,0 +1,35 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Secrets ---
+.env
+.env.local
+
+# --- Data (raw EEG stays out of git; see data/MANIFEST.md) ---
+data/ds004504/
+data/*.set
+data/*.fdt
+data/*.edf
+*.npy
+
+# --- Trained model artifacts are regenerable; keep the small ones, ignore large ---
+src/model/*.joblib.bak
+
+# --- Runtime / logs ---
+triage_queue.json
+logs/
+*.log
+
+# --- Large source asset kept locally, not in git (optimized copies are tracked) ---
+assets/canary-logo-original.png
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/
