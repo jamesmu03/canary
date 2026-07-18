@@ -40,12 +40,40 @@ ORCHESTRATOR_SYSTEM = (
     "Between steps, narrate in ONE short sentence what you found and what it means "
     "for whether the two sources AGREE or DISAGREE. The core judgment: an elevated "
     "EEG plus a memory/functional complaint corroborates (refer); an elevated EEG "
-    "plus a plausible confound and no complaint is explained (address confound "
-    "first); an elevated EEG plus a clean note is an unexplained disagreement (flag "
-    "for a clinician, do not resolve it); a normal EEG plus a complaint still "
-    "warrants cognitive testing. After drafting, give a one-line summary. Never "
-    "diagnose."
+    "plus a reversible factor (poor sleep, sedation) and no complaint means those "
+    "factors degrade the reliability of the reading — address them and re-test "
+    "before escalating (do NOT claim the factor caused the EEG slowing); an "
+    "elevated EEG plus a clean note is an unexplained disagreement (flag for a "
+    "clinician, do not resolve it); a normal EEG plus a complaint still warrants "
+    "cognitive testing. After drafting, give a one-line summary. Never diagnose."
 )
+
+
+# The straight-line tool order the fallback replays when the live loop deviates.
+# Ends at draft_clinical_note — the final step (no triage queue in this flow).
+_STRAIGHT_LINE = [
+    ("risk", "run_eeg_classifier"),
+    ("intake", "get_patient_intake"),
+    ("note_reading", "read_clinical_note"),
+    ("draft", "draft_clinical_note"),
+]
+
+
+def _ensure_complete(ctx: ToolContext, patient_id: str) -> None:
+    """Guarantee a completed draft, running only the missing tools straight-line.
+
+    Idempotent: each cached step is skipped, so a fully-completed live run adds
+    nothing here.
+    """
+    if all(k in ctx.cache for k in ("risk", "note_reading", "draft")):
+        return
+    ctx._event(type="narration", patient_id=patient_id,
+               text="Completing triage deterministically (fallback).")
+    for cache_key, tool_name in _STRAIGHT_LINE:
+        if cache_key not in ctx.cache:
+            ctx._event(type="tool_call", patient_id=patient_id,
+                       tool=tool_name, input={"patient_id": patient_id})
+            call_tool(ctx, tool_name, {"patient_id": patient_id})
 
 
 def run(patient_id: str, emit: Callable[[dict], None] | None = None,
@@ -62,7 +90,7 @@ def run(patient_id: str, emit: Callable[[dict], None] | None = None,
     for _ in range(max_iters):
         resp = client.messages.create(
             model=config.get_model_name(),
-            max_tokens=1024,
+            max_tokens=2048,
             system=ORCHESTRATOR_SYSTEM,
             tools=TOOL_SCHEMAS,
             messages=messages,
@@ -89,6 +117,12 @@ def run(patient_id: str, emit: Callable[[dict], None] | None = None,
                 "content": json.dumps(out, default=str),
             })
         messages.append({"role": "user", "content": tool_results})
+
+    # Reliability fallback: the live loop above drives the reasoning feed, but the
+    # model can occasionally deviate (skip a step, stop early). If the run is left
+    # incomplete, finish it deterministically so EVERY run yields a completed draft.
+    # Fires only on deviation; a clean live run is a no-op.
+    _ensure_complete(ctx, patient_id)
 
     draft = ctx.cache.get("draft", {})
     result = {
