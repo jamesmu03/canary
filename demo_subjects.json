@@ -1,0 +1,28 @@
+{
+  "subjects": {
+    "sub-016": {
+      "scenario": "corroboration",
+      "scenario_label": "Escalate \u2014 EEG + note agree",
+      "expected_branch": "corroboration",
+      "group": "A",
+      "group_label": "Alzheimer's disease",
+      "age": 68,
+      "mmse": 14,
+      "theta_alpha_ratio": 3.39,
+      "p_elevated": 0.918,
+      "risk_flag": "elevated"
+    },
+    "sub-001": {
+      "scenario": "confound",
+      "scenario_label": "Hold \u2014 flag explained by the note",
+      "expected_branch": "confound",
+      "group": "A",
+      "group_label": "Alzheimer's disease",
+      "age": 57,
+      "mmse": 16,
+      "theta_alpha_ratio": 3.211,
+      "p_elevated": 0.913,
+      "risk_flag": "elevated"
+    }
+  }
+}
