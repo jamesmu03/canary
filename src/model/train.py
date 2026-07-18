@@ -84,7 +84,7 @@ def main() -> int:
         "# Classifier report (leave-one-subject-out)",
         "",
         f"- Subjects: **{len(y)}** ({n_pos} elevated AD/FTD, {n_neg} healthy control) "
-        "— a small subset of ds004504's 88.",
+        "— the full ds004504 cohort.",
         "- Model: StandardScaler + LogisticRegression (class_weight=balanced) over "
         f"`{config.FEATURE_COLUMNS}`.",
         "- Task: distinguish **already-diagnosed** AD/FTD from controls — NOT "

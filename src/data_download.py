@@ -75,7 +75,7 @@ def write_manifest(participants: dict[str, dict], downloaded: list[str]) -> None
         "disease, Frontotemporal dementia and Healthy subjects* "
         "(preprocessed `derivatives/`).",
         "",
-        f"**Downloaded {len(downloaded)} of 88 subjects** (targeted subset — see "
+        f"**Downloaded {len(downloaded)} of 88 subjects** (full cohort — see "
         "`src/config.py:DOWNLOAD_SUBJECTS`).",
         "",
         "| subject | group | label | age | MMSE |",
@@ -96,8 +96,7 @@ def write_manifest(participants: dict[str, dict], downloaded: list[str]) -> None
         f"Breakdown: **{n_ad} AD + {n_ftd} FTD + {n_hc} HC** "
         f"= {n_ad + n_ftd} elevated / {n_hc} control.",
         "",
-        "Full cohort is 36 AD + 23 FTD + 29 HC = 88. We train on the subset above; "
-        "the honest small-n framing still applies.",
+        "This is the full ds004504 cohort (36 AD + 23 FTD + 29 HC = 88).",
     ]
     (config.DATA_DIR / "MANIFEST.md").write_text("\n".join(lines) + "\n")
 

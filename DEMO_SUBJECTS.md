@@ -4,8 +4,8 @@
 
 | scenario | subject | group | MMSE | θ/α ratio | EEG flag | note says | outcome |
 |----------|---------|-------|------|-----------|----------|-----------|---------|
-| Escalate — EEG + note agree | sub-016 | Alzheimer's disease | 14 | 3.39 | elevated | family-reported memory/functional complaint, no confound | ESCALATE — refer to memory/cognitive specialist, cite both sources |
-| Hold — flag explained by the note | sub-001 | Alzheimer's disease | 16 | 3.211 | elevated | new sedative (lorazepam) + poor sleep, no cognitive complaint | HOLD — address the confound first, re-test before escalating |
+| Escalate — EEG + note agree | sub-027 | Alzheimer's disease | 16 | 4.72 | elevated | family-reported memory/functional complaint, no confound | ESCALATE — refer to memory/cognitive specialist, cite both sources |
+| Hold — flag explained by the note | sub-029 | Alzheimer's disease | 16 | 3.53 | elevated | new sedative (lorazepam) + poor sleep, no cognitive complaint | HOLD — address the confound first, re-test before escalating |
 
 ### Why these picks
 - **Both are AD subjects the classifier independently flags `elevated`.** The two patients present with the *same numeric EEG flag*.

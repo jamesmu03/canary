@@ -64,16 +64,13 @@ FEATURE_COLUMNS = [
 ]
 
 # --------------------------------------------------------------------------- #
-# Data subset — targeted download (NOT the full multi-GB dataset).
+# Full ds004504 cohort — all 88 subjects.
 # Positives (elevated class) = AD + FTD; negatives = healthy controls.
-# Chosen to (a) train a small honest classifier and (b) contain our demo picks.
+# Groups fall in contiguous ID ranges: AD = 001-036, HC = 037-065, FTD = 066-088.
 # --------------------------------------------------------------------------- #
-SUBSET_AD = ["sub-001", "sub-002", "sub-003", "sub-005", "sub-006",
-             "sub-009", "sub-012", "sub-016", "sub-017", "sub-025"]
-SUBSET_FTD = ["sub-066", "sub-067", "sub-070", "sub-072", "sub-079", "sub-081"]
-SUBSET_HC = ["sub-037", "sub-038", "sub-039", "sub-040", "sub-042", "sub-044",
-             "sub-046", "sub-048", "sub-050", "sub-052", "sub-055", "sub-058",
-             "sub-061", "sub-063"]
+SUBSET_AD = [f"sub-{i:03d}" for i in range(1, 37)]      # 36 Alzheimer's
+SUBSET_FTD = [f"sub-{i:03d}" for i in range(66, 89)]    # 23 frontotemporal
+SUBSET_HC = [f"sub-{i:03d}" for i in range(37, 66)]     # 29 healthy control
 DOWNLOAD_SUBJECTS = SUBSET_AD + SUBSET_FTD + SUBSET_HC
 
 # Group code -> human label. From participants.tsv.

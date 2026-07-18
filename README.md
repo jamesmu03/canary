@@ -36,7 +36,7 @@ reads the note.
    data ([`src/config.py`](src/config.py) `DECISION_POLICY`), not prose in a prompt;
    the note interpretation is a real LLM call.
 2. **Infrastructure now, capability later.** We are *not* claiming today's
-   classifier (30-subject subset of an 88-subject dataset) is good enough — the PPV
+   classifier (trained on the full 88-subject dataset) is good enough — the PPV
    math says it isn't (**~17–33%** real-world PPV, most positives are false alarms).
    We're claiming this is the right *shape* for when a better model arrives. The
    classifier is a swappable tool behind a fixed contract;
@@ -52,8 +52,8 @@ only work in early-stage disease, so early detection just became actionable.
 
 | check | result |
 |---|---|
-| Directional check (θ/α slowing) | **PASS** — elevated (AD+FTD) mean **2.08** > HC **1.21** ([`data/directional_check.md`](data/directional_check.md)) |
-| Classifier (leave-one-subject-out) | acc **0.70**, AUC **0.74**, sens 0.63, spec 0.79 ([`data/classifier_report.md`](data/classifier_report.md)) |
+| Directional check (θ/α slowing) | **PASS** — elevated (AD+FTD) mean **2.33** > HC **1.38** ([`data/directional_check.md`](data/directional_check.md)) |
+| Classifier (leave-one-subject-out, all 88) | acc **0.72**, AUC **0.79**, sens 0.70, spec 0.76 ([`data/classifier_report.md`](data/classifier_report.md)) |
 | Agent branching | same elevated flag → **different** recommendation (escalate vs hold) — [`tests/test_guardrails.py`](tests/test_guardrails.py) |
 | Swap-in proof | agent runs unchanged against a different classifier — [`tests/test_swap_in.py`](tests/test_swap_in.py) |
 
@@ -85,7 +85,7 @@ pip install -r requirements.txt
 # 2. Add your Anthropic key
 cp .env.example .env      # then edit .env and paste your key
 
-# 3. Download the targeted EEG subset (~30 subjects; several minutes).
+# 3. Download the full EEG cohort (88 subjects; several minutes).
 #    Required before the agent can run — raw EEG is git-ignored.
 python -m src.data_download
 
