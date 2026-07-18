@@ -1,7 +1,8 @@
 """
 FastAPI backend for the Canary demo UI.
 
-  GET  /                       -> the single-page 3-panel UI
+  GET  /                       -> the title slide (enter the demo)
+  GET  /app                    -> the single-page dashboard UI
   GET  /api/pitch              -> PPV math, why-now tailwind, FP-filter framing
   GET  /api/subjects           -> frozen demo subjects + their (mocked) notes
   GET  /api/triage/{pid}/stream-> Server-Sent Events: the live reasoning feed
@@ -31,7 +32,12 @@ UI_DIR = config.ROOT / "src" / "ui"
 
 
 @app.get("/")
-def index():
+def intro():
+    return FileResponse(UI_DIR / "intro.html")
+
+
+@app.get("/app")
+def dashboard():
     return FileResponse(UI_DIR / "index.html")
 
 
