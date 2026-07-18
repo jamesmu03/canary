@@ -32,7 +32,6 @@ FEATURES_CSV = DATA_DIR / "features.csv"
 MODEL_DIR = ROOT / "src" / "model"
 MODEL_PATH = MODEL_DIR / "canary_lr.joblib"
 NOTES_DIR = ROOT / "src" / "notes"
-TRIAGE_QUEUE_PATH = ROOT / "triage_queue.json"
 
 S3_BASE = "https://s3.amazonaws.com/openneuro.org/ds004504"
 

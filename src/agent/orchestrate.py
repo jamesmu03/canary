@@ -36,15 +36,14 @@ ORCHESTRATOR_SYSTEM = (
     "  1. run_eeg_classifier\n"
     "  2. get_patient_intake\n"
     "  3. read_clinical_note\n"
-    "  4. draft_clinical_note   (applies the corroboration/contradiction policy)\n"
-    "  5. log_to_triage_queue\n\n"
+    "  4. draft_clinical_note   (applies the corroboration/contradiction policy)\n\n"
     "Between steps, narrate in ONE short sentence what you found and what it means "
     "for whether the two sources AGREE or DISAGREE. The core judgment: an elevated "
     "EEG plus a memory/functional complaint corroborates (refer); an elevated EEG "
     "plus a plausible confound and no complaint is explained (address confound "
     "first); an elevated EEG plus a clean note is an unexplained disagreement (flag "
     "for a clinician, do not resolve it); a normal EEG plus a complaint still "
-    "warrants cognitive testing. After logging, give a one-line summary. Never "
+    "warrants cognitive testing. After drafting, give a one-line summary. Never "
     "diagnose."
 )
 
@@ -119,8 +118,6 @@ def _print_emit(ev: dict) -> None:
         print(f"  🌿 {ev['summary']}")
     elif t == "draft":
         print(f"  📝 drafted (priority={ev['priority']})")
-    elif t == "log":
-        print(f"  📋 {ev['summary']}")
 
 
 def run_demo() -> int:

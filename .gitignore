@@ -22,7 +22,6 @@ data/*.edf
 src/model/*.joblib.bak
 
 # --- Runtime / logs ---
-triage_queue.json
 logs/
 *.log
 

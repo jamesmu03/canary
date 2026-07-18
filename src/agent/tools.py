@@ -13,8 +13,6 @@ not re-derived by the model.
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, timezone
 from typing import Callable
 
 from src import config
@@ -130,31 +128,6 @@ def draft_clinical_note(ctx: ToolContext, patient_id: str) -> dict:
     return result
 
 
-def log_to_triage_queue(ctx: ToolContext, patient_id: str,
-                        priority: str | None = None, note: str | None = None) -> dict:
-    draft = ctx.cache.get("draft", {})
-    priority = priority or draft.get("priority", "unknown")
-    note = note or draft.get("referral_text", "")
-    entry = {
-        "patient_id": patient_id,
-        "priority": priority,
-        "branch": draft.get("branch", {}).get("name"),
-        "note": note,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    queue = []
-    if config.TRIAGE_QUEUE_PATH.exists():
-        try:
-            queue = json.loads(config.TRIAGE_QUEUE_PATH.read_text())
-        except Exception:  # noqa: BLE001
-            queue = []
-    queue.append(entry)
-    config.TRIAGE_QUEUE_PATH.write_text(json.dumps(queue, indent=2))
-    ctx._event(type="log", patient_id=patient_id, priority=priority,
-               summary=f"Logged to triage queue (priority={priority})", entry=entry)
-    return {"ok": True, "queue_length": len(queue), "entry": entry}
-
-
 # --------------------------------------------------------------------------- #
 # Anthropic tool schemas (patient_id-only keeps the loop reliable)
 # --------------------------------------------------------------------------- #
@@ -185,20 +158,9 @@ TOOL_SCHEMAS = [
     {"name": "draft_clinical_note",
      "description": "After the classifier, intake, and note have been read, apply the "
                     "corroboration/contradiction branch policy and draft the screening "
-                    "triage note. Returns which branch fired + the note text.",
+                    "triage note. This is the FINAL step. Returns which branch fired + "
+                    "the note text.",
      "input_schema": _pid_schema("draft note")},
-    {"name": "log_to_triage_queue",
-     "description": "Append the finished triage entry to the clinic's triage queue. "
-                    "Call this LAST.",
-     "input_schema": {
-         "type": "object",
-         "properties": {
-             "patient_id": {"type": "string"},
-             "priority": {"type": "string",
-                          "description": "Optional; defaults to the drafted priority."},
-         },
-         "required": ["patient_id"],
-     }},
 ]
 
 DISPATCH: dict[str, Callable] = {
@@ -206,7 +168,6 @@ DISPATCH: dict[str, Callable] = {
     "get_patient_intake": get_patient_intake,
     "read_clinical_note": read_clinical_note,
     "draft_clinical_note": draft_clinical_note,
-    "log_to_triage_queue": log_to_triage_queue,
 }
 
 

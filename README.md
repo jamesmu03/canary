@@ -64,9 +64,9 @@ Raw EEG (.set) ─► feature extraction (MNE) ─► classifier (sklearn) ─�
                                                                          │
 Clinical note (mocked) ──────────────────────────────────────────────────┤
                                                                          ▼
-                          Claude agent orchestration (5 tools)
+                          Claude agent orchestration (4 tools)
               run_eeg_classifier · get_patient_intake · read_clinical_note
-                    · draft_clinical_note · log_to_triage_queue
+                              · draft_clinical_note
                                                                          │
                                                                          ▼
               FastAPI + single-page UI — live reasoning feed (which branch fired)
@@ -114,7 +114,7 @@ uvicorn src.app:app --reload    # open http://localhost:8000
 | `src/features/` | MNE feature extraction (band powers, theta/alpha ratio) |
 | `src/model/` | classifier train + `run_eeg_classifier` swappable contract + PPV math |
 | `src/notes/` | mocked, disclosed Abridge-style clinical notes + demo binding |
-| `src/agent/` | the 5 tools + real Claude tool-use orchestration loop |
+| `src/agent/` | the 4 tools + real Claude tool-use orchestration loop |
 | `src/app.py`, `src/ui/` | FastAPI server (SSE reasoning feed) + single-page UI |
 | `DEMO_SUBJECTS.md` | frozen demo-subject rationale |
 

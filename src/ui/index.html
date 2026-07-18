@@ -93,12 +93,6 @@
   .artifact .abody{padding:14px 15px;white-space:pre-wrap;font-size:13px;line-height:1.62;color:#26303f}
   .artifact .ppvline{margin:0;padding:11px 15px;border-top:1px solid #e2e6ee;background:#fbfaf3;color:#6b5b16;font-size:11.5px}
 
-  .queue{margin-top:14px}
-  .qrow{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:var(--panel-2);font-size:12px}
-  .qrow .qid{font-family:var(--mono);color:var(--ink)}
-  .qrow .qbr{color:var(--muted);flex:1}
-  .dot{width:8px;height:8px;border-radius:50%}
-  .d-high{background:var(--hi)}.d-medium{background:var(--med)}.d-low{background:var(--lo)}.d-routine{background:var(--ok)}
 </style>
 </head>
 <body>
@@ -139,7 +133,6 @@
         <div id="artifact">
           <div class="empty">The drafted triage note appears here.</div>
         </div>
-        <div class="queue" id="queueBox"></div>
       </div>
     </div>
   </div>
@@ -210,7 +203,6 @@ function handleEvent(ev){
     case 'tool_result': addEv(resultCard(ev)); break;
     case 'branch': addEv(branchCard(ev.branch)); break;
     case 'draft': renderArtifact(ev); break;
-    case 'log': addEv(el('div','ev',`<div class="lbl">📋 triage queue</div>${ev.summary}`)); refreshQueue(); break;
     case 'error': addEv(el('div','ev',`<div class="lbl" style="color:var(--hi)">error</div>${ev.message}`)); $('#status').innerHTML=''; break;
     case 'end': $('#status').innerHTML='<span style="color:var(--ok);font-size:11px">done ✓</span>'; break;
   }
@@ -260,20 +252,6 @@ function renderArtifact(ev){
     <div class="abody">${escapeHtml(ev.referral_text||'')}</div>
     <div class="ppvline">${PITCH.ppv.plain_language}</div>
   </div>`;
-}
-
-async function refreshQueue(){
-  const q = await (await fetch('/api/queue')).json();
-  const box = $('#queueBox'); box.innerHTML='';
-  if(!q.length) return;
-  box.appendChild(el('h2',null,'Triage queue'));
-  box.querySelector('h2').style.cssText='font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);margin:14px 0 6px';
-  q.slice().reverse().forEach(e=>{
-    const r=el('div','qrow');
-    r.innerHTML=`<span class="dot d-${e.priority}"></span><span class="qid">${e.patient_id}</span>
-      <span class="qbr">${e.branch||''}</span><span class="prio ${e.priority}" style="font-size:9.5px">${e.priority}</span>`;
-    box.appendChild(r);
-  });
 }
 
 function escapeHtml(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}

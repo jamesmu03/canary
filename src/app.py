@@ -4,12 +4,11 @@ FastAPI backend for the Canary demo UI.
   GET  /                       -> the single-page 3-panel UI
   GET  /api/pitch              -> PPV math, why-now tailwind, FP-filter framing
   GET  /api/subjects           -> frozen demo subjects + their (mocked) notes
-  GET  /api/queue              -> current triage queue
   GET  /api/triage/{pid}/stream-> Server-Sent Events: the live reasoning feed
 
 The reasoning feed is the demo-critical feature: the orchestration runs in a
 worker thread and pushes each event (tool call, note extraction, which branch
-fired, draft, log) onto a queue that this endpoint streams to the browser.
+fired, draft) onto a queue that this endpoint streams to the browser.
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ import asyncio
 import json
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
 from src import config
 from src.agent.orchestrate import run
@@ -77,16 +76,6 @@ def subjects():
     order = {"corroboration": 0, "confound": 1, "unexplained": 2, "healthy": 3}
     out.sort(key=lambda s: order.get(s["scenario"], 9))
     return out
-
-
-@app.get("/api/queue")
-def queue():
-    if config.TRIAGE_QUEUE_PATH.exists():
-        try:
-            return json.loads(config.TRIAGE_QUEUE_PATH.read_text())
-        except Exception:  # noqa: BLE001
-            return []
-    return []
 
 
 @app.get("/api/triage/{patient_id}/stream")
