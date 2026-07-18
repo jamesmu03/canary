@@ -1,0 +1,82 @@
+{
+  "result": {
+    "patient_id": "sub-016",
+    "branch": "Corroboration",
+    "branch_key": "corroboration",
+    "priority": "high",
+    "risk_flag": "elevated",
+    "theta_alpha_ratio": 3.39,
+    "note_complaint": true,
+    "note_confound": false,
+    "referral_text": "**COGNITIVE DECLINE SCREENING TRIAGE NOTE**\n\nPatient: sub-016, age 68\n\n**Evidence branch:** Corroboration (high priority) \u2014 EEG elevated risk AND note independently reports a cognitive/functional complaint.\n\n**EEG evidence:** Risk flag = elevated, confidence 0.918 (high band). Key feature: theta/alpha ratio 3.39 (top contributor to classifier output), slowing ratio 29.79. Model: logreg-band-power (trained on 30 subjects).\n\n**Note evidence:** Excerpt \u2014 \"Daughter reports that over the past two to three months the patient has gotten lost driving to familiar destinations on two occasions and repeats the same questions within a single conversation.\" No confounders (e.g., sedating meds, sleep disruption) documented.\n\n**Assessment:** Both independent sources agree, meeting corroboration criteria. This is a **screening flag, not a diagnosis**.\n\n**PPV context:** A flag like this is correct roughly 17\u201333% of the time even under generous assumptions (n=88) \u2014 grounds to look further, not to conclude impairment.\n\n**Recommendation:** Refer to memory/cognitive specialist; cite both EEG slowing pattern and family-reported functional complaint in referral for clinician review."
+  },
+  "cache": {
+    "risk": {
+      "risk_flag": "elevated",
+      "confidence": 0.918,
+      "p_elevated": 0.918,
+      "confidence_band": "high",
+      "theta_alpha_ratio": 3.39,
+      "slowing_ratio": 29.794,
+      "band_powers": {
+        "delta": 0.9011,
+        "theta": 0.0626,
+        "alpha": 0.0185,
+        "beta": 0.0139
+      },
+      "top_features": [
+        {
+          "name": "theta_alpha_ratio",
+          "value": 3.39,
+          "contribution": 2.002
+        },
+        {
+          "name": "slowing_ratio",
+          "value": 29.7938,
+          "contribution": 1.087
+        },
+        {
+          "name": "rel_delta",
+          "value": 0.9011,
+          "contribution": -0.903
+        }
+      ],
+      "recording": {
+        "n_channels": 19,
+        "sfreq": 500.0,
+        "duration_s": 972.4
+      },
+      "model": "logreg-band-power (trained on 30 subjects)"
+    },
+    "intake": {
+      "patient_id": "sub-016",
+      "age": 68,
+      "mmse_score": 14,
+      "referral_reason": "Follow-up visit, accompanied by adult daughter."
+    },
+    "note_reading": {
+      "patient_id": "sub-016",
+      "mentions_cognitive_complaint": true,
+      "mentions_confound": false,
+      "confound_type": null,
+      "excerpt": "Daughter reports that over the past two to three months the patient has gotten lost driving to familiar destinations on two occasions and repeats the same questions within a single conversation.",
+      "reasoning": "The note describes family-reported functional decline (getting lost, repeated questions, missed bill payments) with no mention of new sedating medications, poor sleep, illness, or acute stress that could explain it.",
+      "note_text": "Chief complaint: Follow-up visit, accompanied by adult daughter.\n\nHPI: Daughter reports that over the past two to three months the patient has gotten lost driving to familiar destinations on two occasions and repeats the same questions within a single conversation. Patient acknowledges misplacing keys and wallet more frequently but attributes this to normal aging. Daughter notes two missed bill payments last month, which she says is out of character. No recent falls. No new medications reported. Sleep described as unchanged and adequate.\n\nSocial: Lives alone; daughter visits weekly.\n\nPlan: Reviewed family's concerns; patient to return for follow-up.",
+      "disclosure": "SIMULATED NOTE \u2014 format matches Abridge's product; not a real patient transcript. EEG data is real (OpenNeuro ds004504); this note is mocked."
+    },
+    "draft": {
+      "patient_id": "sub-016",
+      "branch": {
+        "key": "corroboration",
+        "name": "Corroboration",
+        "when": "EEG elevated AND note reports a cognitive/functional complaint",
+        "priority": "high",
+        "recommendation": "refer",
+        "action": "Recommend referral to memory/cognitive specialist.",
+        "rationale": "Two independent sources agree: the EEG shows a slowing pattern consistent with dementia, and the visit note independently reports a cognitive or functional complaint. Cite both in the referral."
+      },
+      "priority": "high",
+      "referral_text": "**COGNITIVE DECLINE SCREENING TRIAGE NOTE**\n\nPatient: sub-016, age 68\n\n**Evidence branch:** Corroboration (high priority) \u2014 EEG elevated risk AND note independently reports a cognitive/functional complaint.\n\n**EEG evidence:** Risk flag = elevated, confidence 0.918 (high band). Key feature: theta/alpha ratio 3.39 (top contributor to classifier output), slowing ratio 29.79. Model: logreg-band-power (trained on 30 subjects).\n\n**Note evidence:** Excerpt \u2014 \"Daughter reports that over the past two to three months the patient has gotten lost driving to familiar destinations on two occasions and repeats the same questions within a single conversation.\" No confounders (e.g., sedating meds, sleep disruption) documented.\n\n**Assessment:** Both independent sources agree, meeting corroboration criteria. This is a **screening flag, not a diagnosis**.\n\n**PPV context:** A flag like this is correct roughly 17\u201333% of the time even under generous assumptions (n=88) \u2014 grounds to look further, not to conclude impairment.\n\n**Recommendation:** Refer to memory/cognitive specialist; cite both EEG slowing pattern and family-reported functional complaint in referral for clinician review."
+    }
+  }
+}
