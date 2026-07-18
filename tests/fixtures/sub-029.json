@@ -8,7 +8,7 @@
     "theta_alpha_ratio": 3.53,
     "note_complaint": false,
     "note_confound": true,
-    "referral_text": "**SCREENING TRIAGE NOTE \u2014 sub-029**\n\nEEG-based screening flag: **elevated** (confidence 0.96, high). Key evidence basis: theta/alpha ratio 3.53 (dominant contributor to model output), with markedly reduced relative alpha power.\n\nNote evidence: chief complaint is anxiety follow-up; patient denies memory concerns and reports independent function. Note documents a plausible confound \u2014 new lorazepam (started ~2 weeks ago) and stress-related poor sleep \u2014 explicitly linked to reported daytime \"fogginess\" and fatigue. No cognitive complaint is documented.\n\nBranch applied: **Confound-explained** (low priority). Per policy, address the confound first \u2014 reassess after medication washout/dose adjustment and sleep correction \u2014 before considering escalation or further workup.\n\nBoth evidence sources (EEG and note) are concordant in supporting this branch; no conflict to flag.\n\nPPV framing: even under generous assumptions, a flag like this is correct only ~17\u201333% of the time (n=88 training subjects) \u2014 this is a **screening flag, not a diagnosis**, intended to prompt reassessment, not confirm impairment."
+    "referral_text": "**SCREENING TRIAGE NOTE \u2014 sub-029**\n\n**Flag:** EEG classifier \u2014 risk flag **elevated**, confidence 0.96 (high band). Key evidence: theta/alpha ratio 3.53 (dominant contributor), reduced relative alpha (0.026), slowing ratio 19.9 (logreg-band-power model, n=88 training subjects).\n\n**Note evidence:** Clinical note reports a plausible confound \u2014 poor sleep (4\u20135 hrs/night) and recently initiated low-dose lorazepam, both associated with daytime grogginess. No cognitive complaint documented; patient denies memory concerns and manages finances/medications independently.\n\n**Branch:** Confound-explained (priority: low). EEG elevated + plausible confound + no cognitive complaint.\n\n**Recommendation:** Address reversible factors first \u2014 sleep optimization, review/adjust sedation \u2014 then re-test in ~4\u20136 weeks for a clean signal before any escalation. Do not drop from follow-up.\n\n**PPV context:** Even under generous assumptions, this screening flag is correct only ~17\u201333% of the time \u2014 reason to look, not a diagnosis.\n\nMMSE (16) noted in intake but not adjudicated here; recommend clinician correlate independently.\n\nThis is a **screening flag, not a diagnosis**."
   },
   "cache": {
     "risk": {
@@ -52,16 +52,16 @@
       "patient_id": "sub-029",
       "age": 53,
       "mmse_score": 16,
-      "referral_reason": "Follow-up for anxiety."
+      "referral_reason": "Follow-up for anxiety; reports daytime grogginess."
     },
     "note_reading": {
       "patient_id": "sub-029",
       "mentions_cognitive_complaint": false,
       "mentions_confound": true,
-      "confound_type": "New sedative medication (lorazepam) and poor sleep due to stress",
-      "excerpt": "Since starting the medication reports feeling 'foggy' and more tired during the day.",
-      "reasoning": "The patient explicitly denies memory concerns and functional decline, while reporting daytime fogginess/fatigue clearly attributable to a newly started benzodiazepine and poor sleep from stress, both reversible confounds rather than a genuine cognitive complaint.",
-      "note_text": "Chief complaint: Follow-up for anxiety.\n\nHPI: Patient started lorazepam 0.5 mg twice daily approximately two weeks ago for generalized anxiety. Since starting the medication reports feeling 'foggy' and more tired during the day. Also describes poor sleep over the past month, which patient attributes to increased stress at work. Denies any concern about memory; states he manages his own medications and finances without difficulty, and family has not raised concerns. No episodes of getting lost. Appetite normal.\n\nPlan: Reassess anxiety and daytime sedation; consider dose adjustment. Sleep hygiene counseling provided.",
+      "confound_type": "Poor sleep (4-5 hrs/night) plus added daytime drowsiness from recently started low-dose lorazepam",
+      "excerpt": "Patient describes markedly poor sleep over the past month, waking repeatedly and averaging four to five hours a night... now feels 'foggy' and tired through the day.",
+      "reasoning": "The note explicitly attributes daytime grogginess/fogginess to poor sleep and possibly to a recently started sedating medication, with no functional cognitive complaint reported (patient denies memory concerns and manages finances/medications independently without family concern).",
+      "note_text": "Chief complaint: Follow-up for anxiety; reports daytime grogginess.\n\nHPI: Patient describes markedly poor sleep over the past month, waking repeatedly and averaging four to five hours a night, which he attributes to increased stress at work, and now feels 'foggy' and tired through the day. He was also started on low-dose lorazepam two weeks ago for the anxiety, which may be adding to the daytime drowsiness. Denies any concern about memory; states he manages his own medications and finances without difficulty, and family has not raised concerns. No episodes of getting lost. Appetite normal.\n\nPlan: Prioritize sleep \u2014 sleep hygiene counseling, reassess in a few weeks; review daytime sedation and consider adjusting the lorazepam dose.",
       "disclosure": "SIMULATED NOTE \u2014 format matches Abridge's product; not a real patient transcript. EEG data is real (OpenNeuro ds004504); this note is mocked."
     },
     "draft": {
@@ -72,11 +72,11 @@
         "when": "EEG elevated AND note reports a plausible confound AND no cognitive complaint",
         "priority": "low",
         "recommendation": "address_confound",
-        "action": "Address the confound first (e.g., re-test after medication washout / sleep correction); do not escalate yet.",
-        "rationale": "The numeric flag may be explained by a reversible confound named in the note (e.g., a new sedative, poor sleep, recent illness). Resolve the confound and re-test before an urgent referral."
+        "action": "Resolve the reversible factors first (sleep correction, review sedation), then re-test in ~4-6 weeks after they resolve for a clean signal before escalating; do not drop.",
+        "rationale": "Reversible factors in the note (poor sleep, sedation) degrade the reliability of this reading and independently affect cognition \u2014 resolve them and re-test for a clean signal before escalating."
       },
       "priority": "low",
-      "referral_text": "**SCREENING TRIAGE NOTE \u2014 sub-029**\n\nEEG-based screening flag: **elevated** (confidence 0.96, high). Key evidence basis: theta/alpha ratio 3.53 (dominant contributor to model output), with markedly reduced relative alpha power.\n\nNote evidence: chief complaint is anxiety follow-up; patient denies memory concerns and reports independent function. Note documents a plausible confound \u2014 new lorazepam (started ~2 weeks ago) and stress-related poor sleep \u2014 explicitly linked to reported daytime \"fogginess\" and fatigue. No cognitive complaint is documented.\n\nBranch applied: **Confound-explained** (low priority). Per policy, address the confound first \u2014 reassess after medication washout/dose adjustment and sleep correction \u2014 before considering escalation or further workup.\n\nBoth evidence sources (EEG and note) are concordant in supporting this branch; no conflict to flag.\n\nPPV framing: even under generous assumptions, a flag like this is correct only ~17\u201333% of the time (n=88 training subjects) \u2014 this is a **screening flag, not a diagnosis**, intended to prompt reassessment, not confirm impairment."
+      "referral_text": "**SCREENING TRIAGE NOTE \u2014 sub-029**\n\n**Flag:** EEG classifier \u2014 risk flag **elevated**, confidence 0.96 (high band). Key evidence: theta/alpha ratio 3.53 (dominant contributor), reduced relative alpha (0.026), slowing ratio 19.9 (logreg-band-power model, n=88 training subjects).\n\n**Note evidence:** Clinical note reports a plausible confound \u2014 poor sleep (4\u20135 hrs/night) and recently initiated low-dose lorazepam, both associated with daytime grogginess. No cognitive complaint documented; patient denies memory concerns and manages finances/medications independently.\n\n**Branch:** Confound-explained (priority: low). EEG elevated + plausible confound + no cognitive complaint.\n\n**Recommendation:** Address reversible factors first \u2014 sleep optimization, review/adjust sedation \u2014 then re-test in ~4\u20136 weeks for a clean signal before any escalation. Do not drop from follow-up.\n\n**PPV context:** Even under generous assumptions, this screening flag is correct only ~17\u201333% of the time \u2014 reason to look, not a diagnosis.\n\nMMSE (16) noted in intake but not adjudicated here; recommend clinician correlate independently.\n\nThis is a **screening flag, not a diagnosis**."
     }
   }
 }

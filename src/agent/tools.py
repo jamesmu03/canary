@@ -80,7 +80,7 @@ def get_patient_intake(ctx: ToolContext, patient_id: str) -> dict:
 
 def read_clinical_note(ctx: ToolContext, patient_id: str) -> dict:
     note = binding.note_for(patient_id)
-    evidence = llm.extract_note_evidence(note["text"])  # REAL LLM call
+    evidence = llm.extract_note_evidence_dispatch(note["text"])  # REAL LLM call
     result = {
         "patient_id": patient_id,
         "mentions_cognitive_complaint": bool(evidence["mentions_cognitive_complaint"]),

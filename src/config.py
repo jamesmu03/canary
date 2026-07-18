@@ -156,11 +156,11 @@ DECISION_POLICY = {
         "when": "EEG elevated AND note reports a plausible confound AND no cognitive complaint",
         "priority": "low",
         "recommendation": "address_confound",
-        "action": "Address the confound first (e.g., re-test after medication washout / sleep correction); do not escalate yet.",
+        "action": "Resolve the reversible factors first (sleep correction, review sedation), then re-test in ~4-6 weeks after they resolve for a clean signal before escalating; do not drop.",
         "rationale": (
-            "The numeric flag may be explained by a reversible confound named in "
-            "the note (e.g., a new sedative, poor sleep, recent illness). Resolve "
-            "the confound and re-test before an urgent referral."
+            "Reversible factors in the note (poor sleep, sedation) degrade the "
+            "reliability of this reading and independently affect cognition — "
+            "resolve them and re-test for a clean signal before escalating."
         ),
     },
     "unexplained": {
@@ -216,6 +216,40 @@ def resolve_branch(eeg_elevated: bool, cognitive_complaint: bool, confound: bool
     if cognitive_complaint:
         return "eeg_negative_with_complaint"
     return "routine"
+
+
+# --------------------------------------------------------------------------- #
+# The defensible confounder set — the SINGLE SOURCE OF TRUTH for which reversible
+# factors count as a confound. Reversible factors that both degrade the reliability
+# of an EEG reading and can independently affect cognition. Framed as sedation
+# LEVEL, never as a drug class causing EEG slowing. The parallel specialists
+# (src.agent.llm) and the labeled bench (src.notes.bench) both derive from here;
+# extend the screen by editing this one dict.
+# --------------------------------------------------------------------------- #
+CONFOUNDER_SET: dict[str, str] = {
+    "poor_sleep": ("poor sleep or daytime drowsiness (insomnia, short or broken "
+                   "sleep, fatigue/fogginess attributable to sleep loss)."),
+    "acute_illness": ("an acute illness or delirium (recent infection, "
+                      "hospitalization with confusion, or a delirium that is "
+                      "resolving)."),
+    "metabolic": ("a metabolic disturbance that can affect cognition (thyroid, "
+                  "e.g. abnormal TSH; glucose, e.g. hypoglycemia; or liver/kidney "
+                  "dysfunction)."),
+    "sedation": ("an elevated sedation level from sedating-medication burden — "
+                 "judge by daytime sedation or grogginess, NOT by naming a drug "
+                 "class, and do not assume a low-dose sedative itself alters the "
+                 "EEG."),
+}
+
+# --------------------------------------------------------------------------- #
+# Note-extraction path (single source of truth; see data/ablation_report.md).
+#   "single"   = one forced-tool call over the whole note (LOCKED default — the
+#                ablation showed parallel is within noise, so single-call wins on
+#                simplicity/latency/cost, Runbook Task 2.5).
+#   "parallel" = one focused specialist call per confounder + one for the
+#                complaint (available via CANARY_EXTRACTION_MODE=parallel).
+# --------------------------------------------------------------------------- #
+EXTRACTION_MODE = os.environ.get("CANARY_EXTRACTION_MODE", "single")
 
 
 # --------------------------------------------------------------------------- #

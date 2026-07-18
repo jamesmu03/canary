@@ -43,18 +43,19 @@ NOTES: dict[str, dict] = {
         "scenario": "confound",
         "expected_complaint": False,
         "expected_confound": True,
-        "expected_confound_type": "new sedative (benzodiazepine) + poor sleep",
+        "expected_confound_type": "poor sleep / daytime sedation",
         "text": (
-            "Chief complaint: Follow-up for anxiety.\n\n"
-            "HPI: Patient started lorazepam 0.5 mg twice daily approximately two weeks "
-            "ago for generalized anxiety. Since starting the medication reports feeling "
-            "'foggy' and more tired during the day. Also describes poor sleep over the "
-            "past month, which patient attributes to increased stress at work. Denies "
-            "any concern about memory; states he manages his own medications and "
-            "finances without difficulty, and family has not raised concerns. No "
-            "episodes of getting lost. Appetite normal.\n\n"
-            "Plan: Reassess anxiety and daytime sedation; consider dose adjustment. "
-            "Sleep hygiene counseling provided."
+            "Chief complaint: Follow-up for anxiety; reports daytime grogginess.\n\n"
+            "HPI: Patient describes markedly poor sleep over the past month, waking "
+            "repeatedly and averaging four to five hours a night, which he attributes "
+            "to increased stress at work, and now feels 'foggy' and tired through the "
+            "day. He was also started on low-dose lorazepam two weeks ago for the "
+            "anxiety, which may be adding to the daytime drowsiness. Denies any concern "
+            "about memory; states he manages his own medications and finances without "
+            "difficulty, and family has not raised concerns. No episodes of getting "
+            "lost. Appetite normal.\n\n"
+            "Plan: Prioritize sleep — sleep hygiene counseling, reassess in a few "
+            "weeks; review daytime sedation and consider adjusting the lorazepam dose."
         ),
     },
     "unexplained": {
