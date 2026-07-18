@@ -7,131 +7,127 @@
 <link rel="icon" type="image/png" href="/logo.png" />
 <style>
   :root{
-    --bg:#ffffff; --panel:#ffffff; --panel-2:#f5f7fa; --line:#e4e8ef;
-    --ink:#1b2230; --muted:#5b6675; --faint:#98a1b1;
-    --canary:#b8860b; --canary-dim:#9c7b12; --canary-soft:#fbf4dd;
-    --hi:#d92d20; --med:#c77700; --lo:#2f7ed8; --ok:#2e9e4f;
-    --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
+    --bg:#ffffff; --ink:#111820; --muted:#5c6674; --faint:#95a0b0;
+    --line:#e4e8ef; --soft:#f5f7fa;
+    --gold:#c8961e;
+    --elev:#d92d20; --elev-soft:#fdECEB;
+    --amber:#c77700; --amber-soft:#fff3e0;
+    --esc:#d92d20; --esc-soft:#fdeceb;
+    --hold:#2563eb; --hold-soft:#e8f0fe;
+    --review:#7a5cc7; --review-soft:#f0ebfb;
+    --ok:#2e9e4f; --ok-soft:#e6f6ea;
     --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
-  a{color:var(--canary)}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.4;-webkit-font-smoothing:antialiased}
   .wrap{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 
-  header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
-  .logo{font-size:26px}
-  header h1{font-size:18px;margin:0;letter-spacing:.3px}
-  header .tag{color:var(--muted);font-size:12.5px;margin-left:2px}
-  header .spacer{flex:1}
+  header{display:flex;align-items:center;gap:16px;padding:16px 30px;border-bottom:2px solid var(--line)}
+  header img{width:44px;height:44px;border-radius:10px}
+  header h1{font-size:30px;margin:0;font-weight:800;letter-spacing:-.5px}
+  header .tag{font-size:18px;color:var(--muted);font-weight:500}
+  header .home{display:inline-flex;line-height:0;cursor:pointer;transition:transform .15s,opacity .15s}
+  header .home:hover{opacity:.82;transform:translateY(-1px)}
 
-  .cols{display:grid;grid-template-columns:340px 1fr 380px;gap:0;flex:1;min-height:0}
-  .col{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
-  .col:last-child{border-right:none}
-  .col h2{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);margin:0;padding:12px 16px 8px}
-  .scroll{overflow-y:auto;padding:0 16px 20px;flex:1}
-  .scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+  .cols{display:grid;grid-template-columns:400px 1fr;flex:1;min-height:0}
+  .left{border-right:2px solid var(--line);padding:26px 24px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+  .right{padding:24px 40px;overflow:hidden;display:flex;flex-direction:column;gap:16px}
+  #patients{display:flex;flex-direction:column;gap:22px}
+  .kicker{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);font-weight:800}
 
-  /* subject cards */
-  .subj{border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:.15s}
-  .subj:hover{border-color:var(--canary)}
-  .subj.active{border-color:var(--canary);box-shadow:0 0 0 1px var(--canary) inset}
-  .subj .top{display:flex;align-items:center;gap:8px;justify-content:space-between}
-  .subj .id{font-family:var(--mono);font-size:13px;color:var(--ink)}
-  .subj .scen{font-size:11px;color:var(--muted);margin-top:3px}
-  .subj .meta{font-size:11px;color:var(--faint);margin-top:6px;font-family:var(--mono)}
-  .tag-dot{font-size:10.5px;padding:2px 7px;border-radius:6px;font-weight:600}
-  .g-A{background:rgba(217,45,32,.10);color:#b42318}
-  .g-F{background:rgba(199,119,0,.12);color:#8a5a00}
-  .g-C{background:rgba(46,158,79,.12);color:#227a43}
+  /* patient cards — big, tappable */
+  .patient{border:2.5px solid var(--line);border-radius:18px;padding:22px 22px;cursor:pointer;transition:.15s;background:#fff}
+  .patient:hover{border-color:var(--gold)}
+  .patient.active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,150,30,.22)}
+  .patient .pid{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .patient .meta{font-size:17px;color:var(--muted);margin-top:4px}
+  .patient .flag{display:inline-block;margin-top:14px;font-size:19px;font-weight:800;letter-spacing:.5px;
+                 padding:8px 16px;border-radius:12px;background:var(--elev-soft);color:var(--elev)}
+  .patient .flag.normal{background:var(--ok-soft);color:var(--ok)}
+  .patient .flag small{display:block;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;margin-top:3px;opacity:.9}
+  .hint{font-size:16px;color:var(--faint);margin-top:6px;line-height:1.5}
 
-  /* expanded card note — only shown for the active card, simplified + truncated */
-  .cardnote{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-  .subj.active .cardnote{display:block;animation:pop .2s ease}
-  .cardnote .cn-disc{font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin-bottom:6px}
-  .cardnote .cn-body{font-size:12.5px;color:#39424f;line-height:1.55}
-  .cardnote .more{color:var(--canary);font-weight:700}
-
-  /* feed */
-  .feed{display:flex;flex-direction:column;gap:9px}
-  .ev{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2);animation:pop .25s ease}
-  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .ev .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);display:flex;align-items:center;gap:7px;margin-bottom:5px}
-  .ev.call{background:#fff;border-style:dashed}
-  .ev.call .lbl{color:var(--lo)}
-  .ev .mono{font-family:var(--mono);font-size:12px}
-  .narr{border-left:2px solid var(--canary);background:var(--canary-soft);font-size:13px;color:var(--ink)}
-  .narr .lbl{color:var(--canary)}
-  .kv{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .kv span{font-family:var(--mono);font-size:11.5px;background:#eef1f6;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--muted)}
-  .kv span b{color:var(--ink)}
-  .bars{display:flex;gap:10px;margin-top:8px;align-items:flex-end;height:52px}
-  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%}
-  .bar .fill{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--canary),var(--canary-dim));min-height:2px}
-  .bar.theta .fill{background:linear-gradient(180deg,#e8863a,#a85a1e)}
-  .bar small{font-size:10px;color:var(--faint);font-family:var(--mono)}
-  .excerpt{margin-top:7px;font-size:12.5px;font-style:italic;color:#8a6d1a;border-left:2px solid var(--canary-dim);padding-left:9px}
-
-  .branch{border:1px solid var(--canary-dim);border-radius:12px;padding:13px 15px;background:var(--canary-soft)}
-  .branch .lbl{color:var(--canary)}
-  .branch .name{font-size:16px;font-weight:700;margin:2px 0 4px;color:var(--ink)}
-  .branch .why{font-size:12.5px;color:#6b5b16}
-  .branch .rec{display:inline-block;margin-top:8px;font-size:11px;font-family:var(--mono);padding:3px 9px;border-radius:6px;background:#fff;border:1px solid var(--canary-dim);color:var(--canary)}
-
-  .empty{color:var(--faint);font-size:13px;text-align:center;padding:40px 20px;line-height:1.7}
-  .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--canary);border-radius:50%;animation:sp .7s linear infinite}
+  /* status line */
+  .status{display:flex;align-items:center;gap:14px;min-height:26px;font-size:18px;color:var(--muted);font-weight:600}
+  .spin{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;flex:none}
   @keyframes sp{to{transform:rotate(360deg)}}
+  .status .done{color:var(--ok)}
 
-  /* artifact */
-  .artifact{border:1px solid var(--line);border-radius:12px;background:#fff;color:#1a2230;overflow:hidden;box-shadow:0 3px 14px rgba(20,30,50,.07)}
-  .artifact .ahead{padding:12px 15px;border-bottom:1px solid #e2e6ee;display:flex;align-items:center;justify-content:space-between;background:var(--panel-2)}
-  .artifact .ahead .t{font-weight:700;font-size:13px;color:#111}
-  .prio{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
-  .prio.high{background:#fde3e2;color:#c0342e}.prio.medium{background:#fff0d6;color:#8a5a00}
-  .prio.low{background:#e2effc;color:#175a9e}.prio.routine{background:#e3f5e5;color:#2e7d3a}
-  .artifact .abody{padding:14px 15px;white-space:pre-wrap;font-size:13px;line-height:1.62;color:#26303f}
-  .artifact .ppvline{margin:0;padding:11px 15px;border-top:1px solid #e2e6ee;background:#fbfaf3;color:#6b5b16;font-size:11.5px}
+  /* the three big stages */
+  .stage{border:2.5px solid var(--line);border-radius:20px;padding:18px 26px;opacity:.4;transition:.35s;background:#fff}
+  .stage.on{opacity:1;animation:rise .35s ease}
+  @keyframes rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  .stage .row{display:flex;align-items:center;gap:18px}
+  .stage .num{width:44px;height:44px;flex:none;border-radius:50%;background:var(--soft);color:var(--faint);
+              font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
+  .stage.on .num{background:var(--gold);color:#fff}
+  .stage .label{font-size:16px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .stage .value{font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:2px;line-height:1.05}
+  .stage .sub{font-size:18px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .stage .sub .quote{color:var(--ink);font-style:italic}
 
+  .v-elev{color:var(--elev)} .v-ok{color:var(--ok)} .v-amber{color:var(--amber)}
+
+  /* decision — the headline */
+  .decision{border:none;border-radius:22px;padding:22px 32px;background:var(--soft);opacity:.4;transition:.35s}
+  .decision.on{opacity:1;animation:rise .4s ease}
+  .decision.esc{background:var(--esc-soft)} .decision.hold{background:var(--hold-soft)}
+  .decision.review{background:var(--review-soft)} .decision.ok{background:var(--ok-soft)}
+  .decision .dlabel{font-size:16px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--muted)}
+  .decision .verb{font-size:58px;font-weight:900;letter-spacing:-2px;line-height:1;margin:4px 0 4px}
+  .decision.esc .verb{color:var(--esc)} .decision.hold .verb{color:var(--hold)}
+  .decision.review .verb{color:var(--review)} .decision.ok .verb{color:var(--ok)}
+  .decision .action{font-size:23px;font-weight:600;color:var(--ink)}
+  .decision .why{font-size:18px;color:var(--muted);margin-top:8px;line-height:1.4}
+
+  .empty{color:var(--faint);font-size:22px;text-align:center;padding:80px 20px;font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <img class="logo" src="/logo.png" alt="Canary" width="34" height="34"
-         style="border-radius:8px;object-fit:cover" />
-    <div>
-      <h1>Canary <span class="tag">· cognitive-decline triage</span></h1>
-    </div>
+    <a href="/" class="home" title="Back to cover"><img src="/logo.png" alt="Canary — back to cover" /></a>
+    <h1>Canary</h1>
+    <span class="tag">cognitive-decline triage</span>
   </header>
 
   <div class="cols">
-    <!-- LEFT -->
-    <div class="col">
-      <h2>1 · Inputs</h2>
-      <div class="scroll">
-        <div id="subjects"></div>
-      </div>
+    <!-- LEFT: pick a patient -->
+    <div class="left">
+      <div class="kicker">Pick a patient</div>
+      <div id="patients"></div>
     </div>
 
-    <!-- CENTER -->
-    <div class="col">
-      <h2>2 · Live agent reasoning <span id="status"></span></h2>
-      <div class="scroll">
-        <div class="feed" id="feed">
-          <div class="empty" id="feedEmpty">
-            Select a patient — the agent runs live.
-          </div>
+    <!-- RIGHT: EEG -> NOTE -> DECISION -->
+    <div class="right" id="right">
+      <div class="empty" id="emptyState">Select a patient — the agent runs live.</div>
+
+      <div id="flow" style="display:none;flex-direction:column;gap:22px">
+        <div class="status" id="status"></div>
+
+        <div class="stage" id="st-eeg">
+          <div class="row"><div class="num">1</div><div>
+            <div class="label">EEG signal</div>
+            <div class="value" id="eeg-val">—</div>
+          </div></div>
+          <div class="sub" id="eeg-sub"></div>
         </div>
-      </div>
-    </div>
 
-    <!-- RIGHT -->
-    <div class="col">
-      <h2>3 · Triage artifact</h2>
-      <div class="scroll">
-        <div id="artifact">
-          <div class="empty">The drafted triage note appears here.</div>
+        <div class="stage" id="st-note">
+          <div class="row"><div class="num">2</div><div>
+            <div class="label">Clinical note</div>
+            <div class="value" id="note-val">—</div>
+          </div></div>
+          <div class="sub" id="note-sub"></div>
+        </div>
+
+        <div class="decision" id="st-dec">
+          <div class="dlabel">Recommendation</div>
+          <div class="verb" id="dec-verb">—</div>
+          <div class="action" id="dec-action"></div>
+          <div class="why" id="dec-why"></div>
         </div>
       </div>
     </div>
@@ -139,122 +135,109 @@
 </div>
 
 <script>
-const $ = (s,r=document)=>r.querySelector(s);
-const el = (t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
-let PITCH=null, current=null, es=null;
+const $ = (s)=>document.querySelector(s);
+let PITCH=null, es=null;
+
+const DECISION = {
+  corroboration:{verb:'ESCALATE', action:'Refer to a memory / cognitive specialist', cls:'esc'},
+  confound:     {verb:'HOLD',     action:'Address the confound first, then re-test', cls:'hold'},
+  unexplained:  {verb:'REVIEW',   action:'Flag for clinician review — sources disagree', cls:'review'},
+  eeg_negative_with_complaint:{verb:'TEST', action:'Follow-up cognitive testing', cls:'review'},
+  routine:      {verb:'ROUTINE',  action:'Routine monitoring', cls:'ok'},
+};
 
 async function boot(){
   PITCH = await (await fetch('/api/pitch')).json();
   const subs = await (await fetch('/api/subjects')).json();
-  const box = $('#subjects');
-  if(!subs.length){ box.appendChild(el('div','empty','No frozen demo subjects yet.<br>Run <code>python -m src.select_demo</code>.')); return; }
-  subs.forEach(s=>box.appendChild(subjCard(s)));
+  const box = $('#patients');
+  if(!subs.length){ box.innerHTML='<div class="hint">No demo subjects. Run <code>python -m src.select_demo</code>.</div>'; return; }
+  subs.forEach(s=>box.appendChild(card(s)));
 }
 
-function subjCard(s){
-  const c = el('div','subj');
-  c.dataset.pid = s.patient_id;
-  const flag = s.risk_flag==='elevated'
-    ? `<span class="tag-dot" style="background:rgba(217,45,32,.10);color:#b42318">EEG ELEVATED</span>`
-    : `<span class="tag-dot g-C">EEG normal</span>`;
-  c.innerHTML = `<div class="top"><span class="id">${s.patient_id}</span>${flag}</div>
-     <div class="scen">${s.scenario_label||s.scenario}</div>
-     <div class="meta">${s.group_label} · age ${s.age} · MMSE ${s.mmse} · θ/α ${s.theta_alpha_ratio ?? '—'}</div>
-     <div class="cardnote">
-       <div class="cn-disc">⚠ simulated visit note · Abridge-style</div>
-       <div class="cn-body">${simplifyNote(s.note_text)} <span class="more">[…]</span></div>
-     </div>`;
-  c.onclick = ()=>selectSubject(s, c);
+function card(s){
+  const c=document.createElement('div'); c.className='patient';
+  const elevated = s.risk_flag==='elevated';
+  c.innerHTML = `<div class="pid">${s.patient_id}</div>
+    <div class="meta">age ${s.age} · MMSE ${s.mmse}</div>
+    <span class="flag ${elevated?'':'normal'}">EEG ${elevated?'ELEVATED':'NORMAL'}
+      <small>${elevated?"Alzheimer's disease risk":'no elevated risk'}</small></span>`;
+  c.onclick=()=>run(s,c);
   return c;
 }
 
-// Simplified card preview: strip section labels, collapse whitespace, keep the
-// clinically meaningful lead, truncate so the card stays compact.
-function simplifyNote(text){
-  if(!text) return '';
-  let t = text.replace(/Chief complaint:|HPI:|Social:|Plan:/g, ' ')
-              .replace(/\s+/g, ' ').trim();
-  const LIMIT = 175;
-  if(t.length > LIMIT){ t = t.slice(0, LIMIT); t = t.slice(0, t.lastIndexOf(' ')); }
-  return escapeHtml(t);
+function reset(){
+  ['#st-eeg','#st-note'].forEach(id=>$(id).classList.remove('on'));
+  const d=$('#st-dec'); d.className='decision';
+  $('#eeg-val').textContent='—'; $('#eeg-sub').innerHTML='';
+  $('#note-val').textContent='—'; $('#note-sub').innerHTML='';
+  $('#dec-verb').textContent='—'; $('#dec-action').textContent='';
+  $('#dec-why').textContent='';
 }
 
-function selectSubject(s, card){
-  if(es){ es.close(); es=null; }
-  current = s;
-  document.querySelectorAll('.subj').forEach(x=>x.classList.remove('active'));
-  card.classList.add('active');
-  card.scrollIntoView({behavior:'smooth', block:'nearest'});
-  $('#feed').innerHTML='';
-  $('#artifact').innerHTML='<div class="empty">Agent is working…</div>';
-  $('#status').innerHTML='<span class="spin"></span>';
-  es = new EventSource(`/api/triage/${s.patient_id}/stream`);
-  es.onmessage = (m)=>handleEvent(JSON.parse(m.data));
-  es.onerror = ()=>{ $('#status').innerHTML=''; if(es) es.close(); };
+function run(s,c){
+  if(es){es.close();es=null;}
+  document.querySelectorAll('.patient').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active');
+  $('#emptyState').style.display='none';
+  $('#flow').style.display='flex';
+  reset();
+  setStatus('Starting…', true);
+  es=new EventSource(`/api/triage/${s.patient_id}/stream`);
+  es.onmessage=(m)=>handle(JSON.parse(m.data));
+  es.onerror=()=>{ if(es) es.close(); };
 }
 
-function addEv(node){ $('#feed').appendChild(node); node.scrollIntoView({behavior:'smooth',block:'end'}); }
+function setStatus(text, busy){
+  $('#status').innerHTML = (busy?'<span class="spin"></span>':'') +
+    `<span class="${busy?'':'done'}">${text}</span>`;
+}
 
-function handleEvent(ev){
+function handle(ev){
   switch(ev.type){
-    case 'start': break;
-    case 'narration': addEv(el('div','ev narr',`<div class="lbl">🧠 Claude</div>${ev.text}`)); break;
-    case 'tool_call': addEv(el('div','ev call',`<div class="lbl">→ tool call</div><span class="mono">${ev.tool}(${JSON.stringify(ev.input)})</span>`)); break;
-    case 'tool_result': addEv(resultCard(ev)); break;
-    case 'branch': addEv(branchCard(ev.branch)); break;
-    case 'draft': renderArtifact(ev); break;
-    case 'error': addEv(el('div','ev',`<div class="lbl" style="color:var(--hi)">error</div>${ev.message}`)); $('#status').innerHTML=''; break;
-    case 'end': $('#status').innerHTML='<span style="color:var(--ok);font-size:11px">done ✓</span>'; break;
+    case 'tool_call':
+      if(ev.tool==='run_eeg_classifier') setStatus('Running EEG classifier…',true);
+      else if(ev.tool==='get_patient_intake') setStatus('Pulling intake…',true);
+      else if(ev.tool==='read_clinical_note') setStatus('Reading the clinical note…',true);
+      else if(ev.tool==='draft_clinical_note') setStatus('Deciding…',true);
+      break;
+    case 'tool_result':
+      if(ev.tool==='run_eeg_classifier') fillEeg(ev.data);
+      else if(ev.tool==='read_clinical_note') fillNote(ev.data);
+      break;
+    case 'branch': fillDecision(ev.branch); break;
+    case 'end': setStatus('Done', false); break;
+    case 'error': setStatus('Error: '+ev.message, false); break;
   }
 }
 
-function resultCard(ev){
-  const d = ev.data||{};
-  let inner = `<div class="lbl">✓ ${ev.tool}</div><div>${ev.summary||''}</div>`;
-  if(ev.tool==='run_eeg_classifier'){
-    const flag = d.risk_flag==='elevated'
-      ? `<span style="color:var(--hi)">ELEVATED</span>` : `<span style="color:var(--ok)">none</span>`;
-    inner += `<div class="kv"><span>risk <b>${flag}</b></span>
-      <span>θ/α <b>${d.theta_alpha_ratio}</b></span>
-      <span>P(elevated) <b>${d.p_elevated}</b></span>
-      <span>conf <b>${d.confidence_band}</b></span></div>`;
-    if(d.band_powers){
-      const bp=d.band_powers, mx=Math.max(...Object.values(bp));
-      inner += '<div class="bars">'+Object.entries(bp).map(([k,v])=>
-        `<div class="bar ${k==='theta'?'theta':''}"><div class="fill" style="height:${Math.round(v/mx*100)}%"></div><small>${k}</small></div>`).join('')+'</div>';
-    }
-  }
-  if(ev.tool==='read_clinical_note'){
-    inner += `<div class="kv">
-      <span>complaint <b style="color:${d.mentions_cognitive_complaint?'var(--hi)':'var(--muted)'}">${d.mentions_cognitive_complaint}</b></span>
-      <span>confound <b style="color:${d.mentions_confound?'var(--med)':'var(--muted)'}">${d.mentions_confound}</b></span>
-      ${d.confound_type?`<span>type <b>${d.confound_type}</b></span>`:''}</div>`;
-    if(d.excerpt) inner += `<div class="excerpt">“${d.excerpt}”</div>`;
-  }
-  return el('div','ev',inner);
+function fillEeg(d){
+  const el=d.risk_flag==='elevated';
+  $('#eeg-val').innerHTML = `<span class="${el?'v-elev':'v-ok'}">${el?'ELEVATED':'NORMAL'}</span>`;
+  $('#eeg-sub').innerHTML = `theta/alpha ratio <b>${d.theta_alpha_ratio}</b> · ${Math.round(d.p_elevated*100)}% confidence`;
+  $('#st-eeg').classList.add('on');
 }
 
-function branchCard(b){
-  const c = el('div','ev branch');
-  c.innerHTML = `<div class="lbl">🌿 branch fired</div>
-    <div class="name">${b.name}</div>
-    <div class="why">${b.rationale}</div>
-    <span class="rec">${b.recommendation} · ${b.priority} priority</span>`;
-  return c;
+function fillNote(d){
+  let val, sub='';
+  if(d.mentions_cognitive_complaint){ val=`<span class="v-elev">MEMORY COMPLAINT</span>`; }
+  else if(d.mentions_confound){ val=`<span class="v-amber">CONFOUND</span>`; sub = d.confound_type? `<b>${escHtml(d.confound_type)}</b> · ` : ''; }
+  else { val=`<span class="v-ok">CLEAN</span>`; }
+  if(d.excerpt) sub += `<span class="quote">“${escHtml(d.excerpt)}”</span>`;
+  $('#note-val').innerHTML = val;
+  $('#note-sub').innerHTML = sub;
+  $('#st-note').classList.add('on');
 }
 
-function renderArtifact(ev){
-  const b = ev.branch||{}; const prio=(ev.priority||'routine');
-  const box = $('#artifact');
-  box.innerHTML = `<div class="artifact">
-    <div class="ahead"><span class="t">Cognitive-Decline Screening — Triage Note</span>
-      <span class="prio ${prio}">${prio}</span></div>
-    <div class="abody">${escapeHtml(ev.referral_text||'')}</div>
-    <div class="ppvline">${PITCH.ppv.plain_language}</div>
-  </div>`;
+function fillDecision(b){
+  const cfg = DECISION[b.key] || {verb:(b.recommendation||'').toUpperCase(), action:b.action||'', cls:''};
+  const d=$('#st-dec');
+  d.className='decision on '+cfg.cls;
+  $('#dec-verb').textContent = cfg.verb;
+  $('#dec-action').textContent = cfg.action;
+  $('#dec-why').textContent = b.rationale||'';
 }
 
-function escapeHtml(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function escHtml(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 boot();
 </script>
 </body>
