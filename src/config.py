@@ -219,6 +219,40 @@ def resolve_branch(eeg_elevated: bool, cognitive_complaint: bool, confound: bool
 
 
 # --------------------------------------------------------------------------- #
+# The defensible confounder set — the SINGLE SOURCE OF TRUTH for which reversible
+# factors count as a confound. Reversible factors that both degrade the reliability
+# of an EEG reading and can independently affect cognition. Framed as sedation
+# LEVEL, never as a drug class causing EEG slowing. The parallel specialists
+# (src.agent.llm) and the labeled bench (src.notes.bench) both derive from here;
+# extend the screen by editing this one dict.
+# --------------------------------------------------------------------------- #
+CONFOUNDER_SET: dict[str, str] = {
+    "poor_sleep": ("poor sleep or daytime drowsiness (insomnia, short or broken "
+                   "sleep, fatigue/fogginess attributable to sleep loss)."),
+    "acute_illness": ("an acute illness or delirium (recent infection, "
+                      "hospitalization with confusion, or a delirium that is "
+                      "resolving)."),
+    "metabolic": ("a metabolic disturbance that can affect cognition (thyroid, "
+                  "e.g. abnormal TSH; glucose, e.g. hypoglycemia; or liver/kidney "
+                  "dysfunction)."),
+    "sedation": ("an elevated sedation level from sedating-medication burden — "
+                 "judge by daytime sedation or grogginess, NOT by naming a drug "
+                 "class, and do not assume a low-dose sedative itself alters the "
+                 "EEG."),
+}
+
+# --------------------------------------------------------------------------- #
+# Note-extraction path (single source of truth; see data/ablation_report.md).
+#   "single"   = one forced-tool call over the whole note (LOCKED default — the
+#                ablation showed parallel is within noise, so single-call wins on
+#                simplicity/latency/cost, Runbook Task 2.5).
+#   "parallel" = one focused specialist call per confounder + one for the
+#                complaint (available via CANARY_EXTRACTION_MODE=parallel).
+# --------------------------------------------------------------------------- #
+EXTRACTION_MODE = os.environ.get("CANARY_EXTRACTION_MODE", "single")
+
+
+# --------------------------------------------------------------------------- #
 # Model / API config
 # --------------------------------------------------------------------------- #
 def get_model_name() -> str:

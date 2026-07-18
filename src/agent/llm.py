@@ -42,6 +42,9 @@ def anthropic_client():
 
 # --------------------------------------------------------------------------- #
 # 1. Note evidence extraction (forced-tool structured output)
+# The confounder enumeration in mentions_confound below mirrors the canonical
+# set in config.CONFOUNDER_SET (single source of truth); the parallel arm derives
+# from it directly. Keep them in sync when tuning the screen.
 # --------------------------------------------------------------------------- #
 _EXTRACT_TOOL = {
     "name": "record_note_evidence",
@@ -116,6 +119,99 @@ def extract_note_evidence(note_text: str) -> dict:
         if block.type == "tool_use":
             return dict(block.input)
     raise RuntimeError("Extraction call did not return the expected tool_use block.")
+
+
+# --------------------------------------------------------------------------- #
+# 1b. Parallel-specialist extraction (ablation arm — Runbook Task 2.5)
+# One focused yes/no call for the complaint + one per confounder type, run
+# concurrently, then aggregated into the SAME contract extract_note_evidence
+# returns. Kept behind config.EXTRACTION_MODE so the default path is unchanged.
+# --------------------------------------------------------------------------- #
+_COMPLAINT_SPEC = (
+    "cognitive_complaint",
+    "a GENUINE cognitive or functional complaint: memory loss with functional "
+    "impact, getting lost, repeating questions, missing bills or medications, or "
+    "family-reported decline. Minor forgetfulness the patient attributes to normal "
+    "aging, with no functional impact and no family corroboration, does NOT count.",
+)
+# The defensible confounder set, one specialist each (framed as sedation LEVEL).
+# Derived from config.CONFOUNDER_SET so the set has a single source of truth.
+_CONFOUND_SPECS: list[tuple[str, str]] = list(config.CONFOUNDER_SET.items())
+
+_PRESENCE_TOOL = {
+    "name": "record_presence",
+    "description": "Record whether the target factor is present in the note.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "present": {"type": "boolean",
+                        "description": "True only if the note actually reports it."},
+            "excerpt": {"type": "string",
+                        "description": "The single decisive verbatim phrase, or empty."},
+        },
+        "required": ["present", "excerpt"],
+    },
+}
+
+
+def _specialist(note_text: str, target_desc: str) -> dict:
+    client = _client()
+    system = (
+        "You are one focused detector in a cognitive-decline screening triage "
+        "system. Decide a SINGLE yes/no question about one visit note; do not "
+        "diagnose. Answer only about the target factor, judged strictly on what "
+        "the text says, and quote the decisive phrase."
+    )
+    msg = client.messages.create(
+        model=config.get_model_name(),
+        max_tokens=300,
+        system=system,
+        tools=[_PRESENCE_TOOL],
+        tool_choice={"type": "tool", "name": "record_presence"},
+        messages=[{"role": "user", "content":
+                   f"Target factor: does the note report {target_desc}\n\n"
+                   f"Clinical note:\n\n\"\"\"\n{note_text}\n\"\"\""}],
+    )
+    for block in msg.content:
+        if block.type == "tool_use":
+            return dict(block.input)
+    raise RuntimeError("Specialist call did not return the expected tool_use block.")
+
+
+def extract_note_evidence_parallel(note_text: str) -> dict:
+    """Same contract as extract_note_evidence, via concurrent focused calls."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    specs = [_COMPLAINT_SPEC] + _CONFOUND_SPECS
+    with ThreadPoolExecutor(max_workers=len(specs)) as ex:
+        results = list(ex.map(lambda s: _specialist(note_text, s[1]), specs))
+
+    complaint = results[0]
+    confounds = list(zip((name for name, _ in _CONFOUND_SPECS), results[1:]))
+    present = [(name, r) for name, r in confounds if r.get("present")]
+
+    confound_type = ", ".join(name for name, _ in present) or None
+    if bool(complaint.get("present")):
+        excerpt = complaint.get("excerpt", "")
+    elif present:
+        excerpt = present[0][1].get("excerpt", "")
+    else:
+        excerpt = ""
+    return {
+        "mentions_cognitive_complaint": bool(complaint.get("present")),
+        "mentions_confound": bool(present),
+        "confound_type": confound_type,
+        "excerpt": excerpt,
+        "reasoning": (f"complaint={bool(complaint.get('present'))}; "
+                      f"confounds present={[n for n, _ in present] or 'none'}"),
+    }
+
+
+def extract_note_evidence_dispatch(note_text: str) -> dict:
+    """Pick the extraction path from config.EXTRACTION_MODE (default 'single')."""
+    if config.EXTRACTION_MODE == "parallel":
+        return extract_note_evidence_parallel(note_text)
+    return extract_note_evidence(note_text)
 
 
 # --------------------------------------------------------------------------- #
